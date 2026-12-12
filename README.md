@@ -1,85 +1,58 @@
-# Tavily Agent Starter
+# Calle Sonar: foot traffic forecasts for Austin food trucks
 
-A minimal starter repo for building AI agents with live web access via [Tavily](https://tavily.com).
+**Track:** Main Street (helping local businesses compete), with City Hall Decoded (road closures, permits) and Ready for Anything (heat, cold fronts) built in.
+**Built with:** Claude (Sonnet 5.5) + Tavily (search + extract).
 
-Every example runs the same agent two ways: without web access, then with Tavily search and extract tools wired in. The whole point is to give you a clean base you can clone, run in two minutes, and fork into whatever you're building.
+## One-liner
+Calle Sonar tells a food truck owner where the crowds will be, when, and why, and how much more they'd sell if they parked there. Every claim comes with a source, and it gets smarter about each truck over time.
 
-## Setup (10 minutes)
+## The problem
+Where a truck parks makes or breaks its night.
+- During SXSW 2022, one truck on Red River was down 50% while a lot near the Convention Center did well ([KVUE](https://kvue.com/article/entertainment/events/sxsw/sxsw-food-trucks-mixed-sales-results-sxsw-2022/269-61a51c4c-3ee5-4611-94a6-6f7d500902d9)).
+- In the 2023 heat, one Austin truck lost about 70% of its customers ([Community Impact](https://communityimpact.com/austin/central-austin/business/2023/08/16/austin-area-food-trucks-struggle-in-scorching-heat)).
 
-You need two keys and [uv](https://docs.astral.sh/uv/).
+Owners decide by gut and Instagram scrolling, the night before, from a phone in a hot truck. Many are Spanish-speaking, and 54% of Hispanic US adults use WhatsApp vs 20% of White adults ([Pew](https://www.pewresearch.org/internet/2024/01/31/americans-social-media-use/)). Owners won't open a laptop dashboard or install another app.
 
-1. **Claude API key:** create one in the [Anthropic Console](https://console.anthropic.com/) → `ANTHROPIC_API_KEY`. At a Build Day, claim your event credits first with the link your host shares, then create the key in that same Console organization.
-2. **Tavily API key:** sign up free at [app.tavily.com](https://app.tavily.com/) → `TAVILY_API_KEY`. At a Build Day, redeem the event code your host gives you for extra credits.
-3. **Claude Code + the Tavily plugin** (optional, recommended): inside a Claude Code session run `/plugin install tavily --marketplace tavily-ai/skills`.
-4. **Clone and install:**
+## What it does
+1. **Text it like a business partner.** Ask "oye where should I park mañana?" and it answers in English, Spanish or Spanglish: a top pick, a backup, the risks and a prep tip, each with a source link.
+2. **Foot traffic forecast.** A heatmap of expected crowds on a real Austin map, a 24-hour curve of predicted vs. typical foot traffic, and a ranked hotspot table.
+   - Each zone gets people per hour, a peak time, a 0–10 demand score for this truck's menu, how many trucks are already there, and why it'll be busy (event, weather, day of the week, the truck's own history).
+   - Pick the day from the Forecast menu, or search for a zone or event.
+3. **Proof in dollars.** The best spot vs. the truck's usual spot at the same time, calibrated to what this truck usually sells: In one live build: "You usually make $900 at the Burnet Rd brewery lot (60–150 people/hr). Rainey St will have 600–1,200 people/hr from 7 to 11 PM: projected $2,160, +$1,260, capped by how fast your crew can serve." Under "How we calculated this · adjust" the owner sees the math and the source behind each number, and can change their usual sales, average order, orders per hour and hours open.
+4. **Learns each truck.** "Saturday at Rainey we did $1,800" is saved automatically. Future picks lean on what worked and warn about what didn't.
+5. **Live heads-up.** Road closures from austintexas.gov, weather from the National Weather Service, and nearby competitors with how much their menus overlap.
 
-   ```bash
-   git clone https://github.com/lakshyaag-tavily/tavily-hackathon-starter
-   cd tavily-hackathon-starter
-   uv sync
-   cp .env.example .env    # paste both keys
-   ```
+## How we use Claude + Tavily
+- **Tavily search**, run in parallel: events, road closures, weather, food truck events and competitors.
+  - Depth per job: `advanced` for events, `basic` for weather and closures.
+  - `chunks_per_source` keeps snippets short.
+- **Tavily extract** with `query` + `chunks_per_source` pulls only the passages that matter from a page.
+- **Saved searches with a time limit per data type** (weather 1 hour, events 6 hours), shared across owners.
+- **Claude** runs an agent loop with tools (scout, search, extract, remember). The dashboard comes from two structured-output calls that run at the same time: one builds the map, the comparison and the alerts, the other builds the hourly forecast, insights and competitors.
+  - Prompt caching and `effort: low`.
+  - Pins are placed by a real OpenStreetMap address lookup, not by model guesses.
+- **Measured live:** the first answer dropped from 27.7 s and about 9 credits to 12–17 s and 6 credits. A repeat question takes about 10 s and **0 Tavily credits**. A fresh dashboard build takes about 30 s and 10 credits; after that it loads instantly from the cache for 30 minutes, or until the owner logs a day.
 
-5. **Smoke test:** you should see a cited answer.
+## Honest limits
+- Foot traffic is an estimate built from live event, venue and weather data plus the truck's history. It is not a sensor count, and the app labels it that way.
+- The demo truck (Taquería La Lupita) and its sales history are sample data.
+- How to prove it for real: pilot trucks log their actual sales in the app, which tracks predictions against actuals over time.
 
-   ```bash
-   uv run quickstart/claude.py "What shipped in AI this week?"
-   ```
+## Roadmap
+WhatsApp/SMS + voice notes · a 6 AM heat alert pushed to the owner · a permits helper (Texas moved food truck licensing to the state on July 1, 2026: [DSHS](https://www.dshs.texas.gov/mobile-food-vendors)) · post tomorrow's location to Instagram in both languages.
 
-No Claude credits yet? One working key per team is enough: pair with a teammate and tell your host.
-
-`quickstart/claude.py`, the Deep Agents script and the notebook all run on Claude with just those two keys. Prefer [Nebius Token Factory](https://tokenfactory.nebius.com/)? Add `NEBIUS_API_KEY` and use `quickstart/agent.py` (Nebius only) or `--provider nebius`.
-
-## Where to start
-
-| Folder / File | What's inside | Best for |
-|---|---|---|
-| [`quickstart/`](quickstart/) | Plain Python tool-calling loops using `anthropic` (`claude.py`) or `openai` on Nebius (`agent.py`) + `tavily-python` | Dropping into FastAPI, Slack/Discord bots, or custom scripts without an agent framework |
-| [`langchain-deepagents/`](langchain-deepagents/) | Interactive Jupyter notebook (`tavily_agent.ipynb`) and CLI script (`agent.py`) built on [LangChain Deep Agents](https://docs.langchain.com/oss/python/deepagents/overview) | Multi-step planning, sub-agents, and live walkthroughs |
-| [`IDEAS.md`](IDEAS.md) | The Build Day challenge, three tracks with problem areas, and 6 API examples | Picking a track and scaffolding fast with your coding agent |
-
-More to try once `.env` is ready:
-
+## Run it
 ```bash
-# Claude + Tavily: the same question without web, then with Tavily
-uv run quickstart/claude.py --compare
-
-# LangChain Deep Agents on Claude (multi-step planning)
-uv run langchain-deepagents/agent.py
-uv run jupyter lab langchain-deepagents/tavily_agent.ipynb
-
-# Nebius Token Factory + Tavily (needs NEBIUS_API_KEY)
-uv run quickstart/agent.py --compare
+uv sync
+cp .env.example .env    # ANTHROPIC_API_KEY, TAVILY_API_KEY
+uv run python -m foodtruck.app     # http://localhost:8000  ·  /dashboard
 ```
+Phone on the same Wi-Fi: set `HOST=0.0.0.0` before starting. The server prints the address to open.
 
-## Using Tavily in your coding agent
+## Where things are
+- `foodtruck/`: the app (agent, Tavily tools, features, dashboard, web pages). Details and how teammates add a feature: [foodtruck/README.md](foodtruck/README.md).
+- [SUBMISSION.md](SUBMISSION.md): the write-up plus a 2-minute demo script.
+- [PITCH_SCRIPT.md](PITCH_SCRIPT.md): the team pitch, judge Q&A and video plan.
+- `quickstart/`, `langchain-deepagents/`: the Tavily Agent Starter examples this project was built on.
 
-This repo ships with [`.agents/skills/`](.agents/skills/), [`.mcp.json`](.mcp.json), [`AGENTS.md`](AGENTS.md), and [`CLAUDE.md`](CLAUDE.md), so coding agents already have Tavily SDK docs and MCP config when you open the project.
-
-If you want Tavily set up globally across your coding agents (Claude Code, Cursor, Codex):
-
-```bash
-npx @tavily/cli init
-
-# On a remote/SSH VM without a local browser (use SSH port forwarding or set TAVILY_API_KEY):
-npx @tavily/cli init --no-browser
-```
-
-**Using Claude Code?** You can also install the official plugin directly inside a session to get the skills, hosted MCP server, and session hook together:
-
-```text
-/plugin install tavily --marketplace tavily-ai/skills
-```
-
-Or from the Anthropic marketplace: `claude plugin install tavily@claude-plugins-official`.
-
-**Want just the skills (or ready-made workflows)?** Browse [skills.tavily.com](https://skills.tavily.com) or install from the CLI:
-
-```bash
-npx skills add tavily-ai/skills -y
-npx skills add tavily-ai/official-workflows --skill tavily-competitor-analysis -y
-```
-
-## License
-
-[MIT](LICENSE)
+Built at the Austin Claude Community × Tavily Build Day, December 12, 2026, starting from the [Tavily Agent Starter](https://github.com/lakshyaag-tavily/tavily-hackathon-starter).
