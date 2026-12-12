@@ -2,7 +2,7 @@
 
 **Track:** Main Street (helping local businesses compete), with City Hall Decoded (road closures, permits) and Ready for Anything (heat, cold fronts) built in.
 **Built with:** Claude (Sonnet 5.5) + Tavily (search + extract).
-**Branch:** `adrian/food-truck-scout`
+**Repo:** https://github.com/CisnerosCodes/calle-sonar
 
 ## One-liner
 Calle Sonar tells a food truck owner where the crowds will be, when, and why, and how much more they'd sell if they parked there. Every claim comes with a source, and it gets smarter about each truck over time.

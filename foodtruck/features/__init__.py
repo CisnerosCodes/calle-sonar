@@ -1,4 +1,4 @@
-"""Feature registry. Teammates: add your module here (one line) to plug it into the agent."""
+"""Feature registry. To add a feature, add your module here (one line) to plug it into the agent."""
 
 from foodtruck.features import memory, scout
 

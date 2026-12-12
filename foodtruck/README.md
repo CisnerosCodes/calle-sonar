@@ -2,7 +2,7 @@
 
 Food truck owners run their business from a phone in a hot truck. Truck Scout is an assistant they text in English or Spanish. It answers with **live Austin data from Tavily**, reasoned over by Claude, with a source link for every fact.
 
-**Built so far (branch `adrian/food-truck-scout`):** "Where should I park?" Four live Tavily searches run in parallel (events, road closures, weather and heat, food truck events). Claude ranks the top 3 spots for this truck's menu and crowd, flags risks, and gives a prep tip.
+**Built so far:** "Where should I park?" Four live Tavily searches run in parallel (events, road closures, weather and heat, food truck events). Claude ranks the top 3 spots for this truck's menu and crowd, flags risks, and gives a prep tip.
 
 ## Run it
 
@@ -23,7 +23,7 @@ CLI: `uv run python -m foodtruck.agent "Where should I park this weekend?"`
 |---|---|
 | `agent.py` | The Claude tool loop and system prompt. `chat(history)` returns `{"reply", "tools"}` |
 | `tools.py` | Shared Tavily tools (`tavily_search`, `tavily_extract`), the `search()` helper and tool routing |
-| `features/` | One module per feature. **This is where teammates plug in** |
+| `features/` | One module per feature. **This is where new features plug in** |
 | `features/scout.py` | Where to park: parallel live searches |
 | `profile.json` | The sample truck (menu, usual spots, notes). Edit it for the demo |
 | `app.py` + `static/index.html` | Phone-style chat demo, standard library only (no new dependencies) |

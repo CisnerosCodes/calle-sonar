@@ -50,7 +50,7 @@ uv run python -m foodtruck.app     # http://localhost:8000  ·  /dashboard
 Phone on the same Wi-Fi: set `HOST=0.0.0.0` before starting. The server prints the address to open.
 
 ## Where things are
-- `foodtruck/`: the app (agent, Tavily tools, features, dashboard, web pages). Details and how teammates add a feature: [foodtruck/README.md](foodtruck/README.md).
+- `foodtruck/`: the app (agent, Tavily tools, features, dashboard, web pages). Details and how to add a feature: [foodtruck/README.md](foodtruck/README.md).
 - [SUBMISSION.md](SUBMISSION.md): the write-up plus a 2-minute demo script.
 - [PITCH_SCRIPT.md](PITCH_SCRIPT.md): the team pitch, judge Q&A and video plan.
 - `quickstart/`, `langchain-deepagents/`: the Tavily Agent Starter examples this project was built on.
